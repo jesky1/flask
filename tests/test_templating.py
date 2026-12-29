@@ -110,6 +110,27 @@ def test_no_escaping(app, client):
     ]
 
 
+@pytest.mark.parametrize(
+    ("filename", "expected"),
+    [
+        ("page.html", True),
+        ("page.html.j2", True),
+        ("page.HTML.J2", True),
+        ("feed.xml.jinja2", True),
+        ("icon.svg.jinja", True),
+        ("page.j2", False),
+        ("page.jinja", False),
+        ("mail.txt.j2", False),
+        ("style.css.j2", False),
+        ("page.html.txt", False),
+        ("page.html.j2.txt", False),
+        (None, True),
+    ],
+)
+def test_select_jinja_autoescape(app, filename, expected):
+    assert app.select_jinja_autoescape(filename) is expected
+
+
 def test_escaping_without_template_filename(app, client, req_ctx):
     assert flask.render_template_string("{{ foo }}", foo="<test>") == "&lt;test&gt;"
     assert flask.render_template("mail.txt", foo="<test>") == "<test> Mail"

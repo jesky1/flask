@@ -28,6 +28,9 @@ Unreleased
     it's disabled in config. Previously, only disabling worked. :issue:`5916`
 -   ``Flask.select_jinja_autoescape`` uses case-insensitive comparison instead
     of only lower case file extensions. :pr:`6012`
+-   ``Flask.select_jinja_autoescape`` ignores a trailing ``.jinja``,
+    ``.jinja2``, or ``.j2`` suffix, so ``page.html.j2`` enables autoescaping
+    like ``page.html``.
 -   Fix parsing IPv6 with port in ``run`` and the test client. :pr:`6096`
 -   Add ``app.query`` route decorator for the HTTP QUERY method.
 

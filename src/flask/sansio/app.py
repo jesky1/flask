@@ -537,6 +537,8 @@ class App(Scaffold):
 
         .. versionchanged:: 3.2
             Use case-insensitive comparison instead of only lower case.
+            A trailing ``.jinja``, ``.jinja2``, or ``.j2`` suffix is ignored,
+            so ``page.html.j2`` is treated like ``page.html``.
 
         .. versionchanged:: 2.2
             Autoescaping is now enabled by default for ``.svg`` files.
@@ -545,7 +547,18 @@ class App(Scaffold):
         """
         if filename is None:
             return True
-        return filename.lower().endswith((".html", ".htm", ".xml", ".xhtml", ".svg"))
+
+        name = filename.lower()
+
+        # Templates are commonly named for both their output format and
+        # the template engine, such as "page.html.j2". The output format
+        # still determines whether autoescaping is needed.
+        for suffix in (".jinja2", ".jinja", ".j2"):
+            if name.endswith(suffix):
+                name = name[: -len(suffix)]
+                break
+
+        return name.endswith((".html", ".htm", ".xml", ".xhtml", ".svg"))
 
     @property
     def debug(self) -> bool:
